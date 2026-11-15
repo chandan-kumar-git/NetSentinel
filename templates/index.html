@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NetSentinel</title>
+<meta name="description" content="NetSentinel: AI-based network intrusion detection with explainable verdicts.">
+<meta name="theme-color" content="#0F3329">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%230F3329'/%3E%3Cpath d='M14 25l7 7 13-15' stroke='%23FFE27A' stroke-width='5' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="/static/css/style.css"></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="ink" x="-6%" y="-10%" width="112%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.35" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="1" seed="3" result="w"/><feDisplacementMap in="s" in2="w" scale="2"/></filter></defs></svg>
+
+<div id="login" class="login">
+  <div class="lcover">
+    <header class="lhd"><svg class="seal" width="64" height="64" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="16.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.6"/><path d="M14 25l7 7 13-15" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg><div><h1>NetSentinel</h1><p>Network intrusion detection. Every packet is examined, every flow is scored, and every verdict is written down with its grounds.</p></div></header>
+    <section class="spec" aria-label="Specimen flow declaration">
+      <div class="spec-h"><span>Flow declaration</span><span id="sp-no">No. 000251</span></div>
+      <div class="spec-g">
+        <div class="fx"><small>Origin</small><b id="sp-src">192.0.2.10</b></div>
+        <div class="fx"><small>Destination</small><b id="sp-dst">10.0.1.53 : 25</b></div>
+        <div class="fx"><small>Protocol</small><b id="sp-pr">TCP</b></div>
+        <div class="fx"><small>Packets</small><b id="sp-pk">397</b></div>
+        <div class="fx"><small>Duration</small><b class="dur"><i id="sp-bar" style="width:22px"></i><span id="sp-dur">3.5 s</span></b></div>
+        <div class="fx"><small>Grounds</small><b id="sp-gr">SYN flood signature: 350 SYNs in one flow</b></div>
+      </div>
+      <div class="spec-p"><div>Header <em id="sp-h" class="chip Pass on">OK</em></div><div>Payload <em id="sp-p" class="chip Pass on">OK</em></div><div>Tail <em id="sp-t" class="chip Pass on">OK</em></div></div>
+      <div class="big-stamp crit" id="sp-st">Attack<small>SYN flood</small></div>
+    </section>
+    <p class="spec-n">Specimen entries, shown to illustrate the process. Packet Guard checks the header, payload and tail of each packet; the trained model then scores the flow. NetSentinel observes passively and never removes traffic from the network.</p>
+  </div>
+  <form class="lcard" id="lf" autocomplete="off">
+    <h2>Operator sign-in</h2>
+    <label>Username<input id="lu" type="text" value="admin" autocomplete="username"></label>
+    <label>Password<input id="lp" type="password" autocomplete="current-password"></label>
+    <button class="btn primary" id="lgo" type="submit">Sign in</button>
+    <p class="alt" id="lhint">Use the administrator account. The password is printed in the server console at startup, or set NETSENTINEL_ADMIN_PASSWORD.</p>
+    <p class="alt">No account? <a id="reg" role="button" tabindex="0">Ask about access</a></p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside class="side" id="side">
+    <div class="sbrand"><svg class="seal" width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2.5"/><circle cx="24" cy="24" r="16.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.6"/><path d="M14 25l7 7 13-15" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg><span>NetSentinel</span></div>
+    <nav class="nav" id="nav" aria-label="Main"></nav>
+    <div class="sstat"><b><i></i>Connecting</b><span id="sdate"></span></div>
+  </aside>
+  <div class="shade" id="shade"></div>
+  <div class="main">
+    <header class="topbar">
+      <div class="tl"><button class="burger" id="burger" type="button" aria-label="Open menu"></button><div><h1 id="ptitle">Dashboard</h1><p id="psub"></p></div></div>
+      <div class="tr">
+        <span class="simbadge" id="modebadge" role="status"><i></i>IDLE: stored data</span>
+        <div class="simg" role="group" aria-label="Attack simulator">
+          <select id="sim" aria-label="Attack to simulate"><option value="dos">SYN flood</option><option value="scan">Port scan</option><option value="brute">SSH brute force</option><option value="beacon">Botnet beacon</option><option value="exfil">Data exfiltration</option><option value="mal">Malformed packets</option></select>
+          <button class="btn" id="simgo" type="button">Simulate attack</button>
+        </div>
+        <button class="bell" id="bell" type="button" aria-label="Alerts"></button>
+        <div class="adm"><button id="admb" type="button" aria-haspopup="true" aria-expanded="false"><span class="av" id="av">A</span><span id="aname">Admin</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="menu" id="menu" hidden><button id="logout" type="button">Log out</button></div></div>
+      </div>
+    </header>
+    <div class="pages">
+      <div class="halt" id="halt" hidden><b>Capture halted by Packet Guard.</b><span id="halttxt"></span><button class="btn" id="haltgo" type="button">Open packet</button><button class="btn primary" id="haltres" type="button">Resume capture</button></div>
+      <section class="page" id="pg-dashboard">
+        <div class="kpis" id="d-kpis"></div>
+        <div class="card" id="d-guard"></div>
+        <div class="two">
+          <div class="card"><div class="ch"><h2>Traffic Trend</h2><div class="lg"><span><i style="background:var(--ok)"></i>Normal</span><span><i style="background:var(--crit)"></i>Attack</span></div></div><canvas class="cv" id="trend" role="img" aria-label="Flows per five seconds, normal and attack, over the last three minutes"></canvas></div>
+          <div class="card"><h2>Attack Types</h2><div class="dwrap" id="d-donut"></div></div>
+        </div>
+      </section>
+      <section class="page" id="pg-live" hidden>
+        <div class="card"><div class="lhead">
+          <button class="btn primary" id="cstart" type="button"></button>
+          <button class="btn" id="cstop" type="button"></button>
+          <span class="sp"></span>
+          <label class="hint" for="iface">Interface</label>
+          <select id="iface" aria-label="Capture interface"></select>
+          
+          
+          <span class="stat" id="cstat"><i></i><span>Stopped</span></span>
+        </div><p class="hint">Live capture reads the selected network interface on the server (needs Scapy and administrator/root rights; only capture networks you are authorized to monitor). Each row is one flow scored by the trained model; the Source tag shows whether it came from live capture, a PCAP, a CSV or the synthetic simulator.</p><div class="note err" id="cerr" role="alert" hidden></div><p class="hint" id="cstats"></p></div>
+        <div class="card"><h2>Captured Flows</h2><div class="kpis" id="l-kpis"></div></div>
+        <div class="card"><h2>Recent Flows</h2><div class="scroll"><table><thead><tr><th>No.</th><th>Time</th><th>Source IP</th><th>Destination IP</th><th>Protocol</th><th>Length</th><th>Status</th><th>Source</th></tr></thead><tbody id="l-rows"></tbody></table></div><p class="hint">Length is the mean packet size in the flow. Select a row to see why it was scored that way. <span id="l-gd"></span></p></div>
+      </section>
+            <section class="page" id="pg-guard" hidden>
+        <div class="card"><div class="ch"><h2>When a packet fails a check</h2><span class="stat" id="g-stat"></span></div>
+          <div class="polr"><select id="g-mode" aria-label="Action on a failed packet"><option value="drop">Reject the packet from analysis and raise an alert</option><option value="block">Reject the packet and its source for 30 s</option><option value="halt">Reject the packet and stop the capture</option><option value="alert">Raise an alert only, keep analysing the packet</option><option value="off">Packet Guard off</option></select>
+          <label class="ck" for="g-ck"><input type="checkbox" id="g-ck"> Verify checksums</label></div>
+          <p class="hint" id="g-hint"></p></div>
+        <div class="gp" id="g-pipe"></div>
+                  <div class="card"><div class="ch"><h2>Rejected and flagged packets</h2><span class="hint" id="g-count"></span></div><div class="scroll"><table><thead><tr><th>Time</th><th>Source</th><th>Destination</th><th>Failed</th><th>Reason</th><th>Action</th></tr></thead><tbody id="g-rows"></tbody></table></div></div>
+          <div class="card"><h2>Packet lab</h2><p class="hint">Send one packet with a chosen fault through the same checks, without touching the live counts.</p><div class="polr"><select id="g-lab" aria-label="Fault to inject"></select><button class="btn primary" id="g-send" type="button">Inspect packet</button></div>
+            <label class="hint" for="g-hex">Or paste an Ethernet frame as hex (Wireshark: Copy, as a Hex Stream)</label><textarea id="g-hex" spellcheck="false" rows="3"></textarea><div class="polr"><label class="ck" for="g-hexfcs"><input type="checkbox" id="g-hexfcs"> Frame ends with a 4-byte FCS</label><button class="btn" id="g-hexgo" type="button">Inspect bytes</button></div></div>
+        <div class="card" id="g-detail"></div>
+        <div class="card"><h2>What Packet Guard checks</h2><div class="rules" id="g-rules"></div></div>
+      </section>
+      <section class="page" id="pg-upload" hidden>
+        <div class="card narrow"><h2>Upload PCAP File</h2>
+          <div class="drop" id="drop"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.500 4.500 0 0 1-.6-8.960A6 6 0 0 1 18 8.500a4 4 0 0 1-.5 9.500M12 12v8M9 15l3-3 3 3"/></svg>
+            <p>Drop a PCAP file here</p>
+            <button class="btn primary" id="browse" type="button">Browse Files</button>
+            <input id="file" type="file" accept=".pcap,.pcapng,.cap" hidden>
+            <p class="hint">Supported formats: .pcap, .pcapng (IPv4 TCP, UDP and ICMP)</p>
+            <button class="btn" id="sample" type="button">Try a sample capture</button>
+            <label class="hint"><input type="checkbox" id="u-csum"> Verify checksums (can false-alarm on captures taken on the sending host, because the network card fills them in later)</label></div></div>
+        <div id="uprog" class="narrow" hidden></div>
+        <div class="card narrow"><h2>Or Capture Live Traffic</h2><div><button class="btn green" id="ulive" type="button"></button></div></div>
+        <div class="note narrow" id="unote"></div>
+        <div class="note err narrow" id="uerr" role="alert" hidden></div>
+        <div class="card" id="ures" hidden></div>
+      </section>
+      <section class="page" id="pg-predict" hidden>
+        <div class="card narrow"><h2>Make Prediction</h2>
+          <form class="prow" id="pf" autocomplete="off"><input id="purl" type="text" placeholder="e.g. https://example.com" aria-label="URL"><select id="pscn" aria-label="Traffic to simulate"><option value="normal">Normal browsing</option><option value="dos">SYN flood</option><option value="scan">Port scan</option><option value="brute">SSH brute force</option><option value="beacon">Botnet beacon</option><option value="exfil">Data exfiltration</option></select><button class="btn primary" type="submit">Analyze</button></form><div id="perr" role="alert" hidden></div><div id="uanal"></div>
+          <p class="hint">Nothing is sent to the URL: the server analyses it as text only (SSRF-safe, no fetching). The traffic type you pick generates a <b>synthetic</b> flow labelled with that host, scored by the real trained model. You can also open any flow from Live Capture, Alerts or an uploaded PCAP.</p></div>
+        <div id="pres" class="page"></div>
+      </section>
+      <section class="page" id="pg-alerts" hidden>
+        <div class="two">
+          <div class="card"><div class="ch"><h2>Latest Alerts</h2><button class="btn" id="viewall" type="button">View All</button></div><div class="scroll"><table><thead><tr><th>Time</th><th>Source IP</th><th>Type</th><th>Events</th><th>Risk</th></tr></thead><tbody id="a-rows"></tbody></table></div></div>
+          <div class="card"><h2>Attack Distribution</h2><div class="dwrap" id="a-donut"></div></div>
+        </div>
+      </section>
+      <section class="page" id="pg-settings" hidden></section>
+    </div>
+  </div>
+</div>
+<div id="busy" class="busy" hidden>Loading…</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/demo.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/addons.js"></script>
+<script src="/static/js/main.js"></script>
+</body></html>

@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.sqlite*
+site/
+.vercel/
+node_modules/
+.impeccable/review/
+.impeccable/mocks/
+models/*/
+reports/*
+!reports/README.md
+uploads/
+*.log
+.impeccable/build/

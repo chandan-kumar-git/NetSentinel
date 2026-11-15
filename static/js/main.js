@@ -1,0 +1,1 @@
+buildNav();startNet();resume();

@@ -1,0 +1,1 @@
+{"note": "Model metadata is written per profile when a model is trained: models/<profile>/meta.json (feature schema, version, threshold, measured metrics, provenance). No metrics are stored here because none are bundled.", "profiles": ["synthetic", "cicids2017", "unsw-nb15", "custom"]}
